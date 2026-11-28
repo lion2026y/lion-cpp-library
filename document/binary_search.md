@@ -11,11 +11,12 @@
 **注意点**
 
 - `f(ok)`, `f(ng)` は呼ばれず、`f` には `ok` と `ng` の間（両端を除く）の値しか渡らない。そのため `ok`, `ng` には `-1` や `n` のような範囲外の番兵を置ける。
+  - unsigned 型では `-1` が最大値になり、`ok` と `ng` の大小が逆転して探索の向きが変わる。たとえば `binary_search<size_t>(-1, v.size(), f)` は下向きの探索になり、`f` に $2^{63}$ 付近の値が渡る。番兵に `-1` を使うときは `I` を符号付きにする。
 - 中点は `std::midpoint`（`ok` 側に丸める）で求める。`ok + ng` があふれるような大きな値や、型の最小値・最大値を渡してもオーバーフローしない。unsigned 型でも両方向に使える。
 - `ok` と `ng` は同じ型にする。`long long n` に対して `binary_search(0, n, f)` と書くと型が合わずコンパイルエラーになるので、`binary_search(0LL, n, f)` や `binary_search<long long>(-1, v.size(), f)` のようにそろえる。
 - `std::binary_search` と同名。述語を `F const&` で受け、制約付きのこちらが優先されるようにしてある。ラムダ（一時オブジェクト・左辺値・const 左辺値）、関数、関数ポインタ、`std::function` のどれを渡してもこちらが呼ばれ、イテレータを渡す `binary_search(v.begin(), v.end(), x)` は従来どおり `std::binary_search` になる。
   - `f` は const のまま呼ぶので、`mutable` ラムダは渡せない（`[&]` でキャプチャした外側の変数を書き換えるのはよい）。
-  - この優先は、テンプレート引数 `<I, F>` と引数 `(ok, ng, f)` の並びが `std::binary_search` と同じであることに依存する。並びを入れ替えると呼び出しが曖昧になる。
+  - この優先は、テンプレートパラメータが `std::binary_search` と同じ `<I, F>` の順のときだけ働く。`<F, I>` にすると呼び出しが曖昧になる（仮引数の型をテンプレートパラメータの番号で書くと、`std::binary_search` の `(#1, #1, #2 const&)` に対しこちらは `(#2, #2, #1 const&)` となり、位置ごとの型が一致しないので制約の強さで比較されない）。
 - `I = bool` と、GNU 拡張なしの `-std=c++23` での `__int128` はコンパイルエラーになる（`-std=gnu++23` なら `__int128` も使える）。
 
 ## テンプレートパラメータ
@@ -69,6 +70,6 @@ long long ans = binary_search(1LL << 60, 0LL, [&](long long t) {
 vector<int> v = {1, 3, 5, 7, 9};
 int n = v.size();
 int i = binary_search(n, -1, [&](int k) { return v[k] >= 6; }); // 3
-// ok と ng の型が違うときは I を明示する（-1 は int, v.size() は size_t）
+// ok と ng の型が違うときは I を明示する（-1 は int, v.size() は size_t）. 番兵 -1 を使うので I は符号付きにする.
 long long j = binary_search<long long>(-1, v.size(), [&](long long k) { return v[k] < 6; }); // 2
 ```
