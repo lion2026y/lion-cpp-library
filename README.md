@@ -98,6 +98,9 @@ cpp_library/
 
 その他のデータ構造・ユーティリティ。
 
+- [binary_search.hpp](src/others/binary_search.hpp) \
+  整数の範囲で単調な述語の境界を求める二分探索。`ok < ng` でも `ok > ng` でもよく、中点を `std::midpoint` で取るので型の最小値・最大値や unsigned 型でもオーバーフローしない。`std::binary_search` と同名だが、述語を渡す呼び出しは常にこちらに解決される。 \
+  [document](document/binary_search.md)
 - [divset.hpp](src/others/divset.hpp) \
   多重集合を比較関数の意味で大きいもの $k$ 個とそれ以外に分けて保持する構造体。要素の出入り時のコールバック `add`/`del` で上位 $k$ 個の和などを差分管理でき、追加・削除・$k$ の増減を $O(\log n)$ でサポート。`noop` に依存する。 \
   [document](document/divset.md)
