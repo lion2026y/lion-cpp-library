@@ -12,7 +12,8 @@
 
 - `f(ok)`, `f(ng)` は呼ばれず、`f` には `ok` と `ng` の間（両端を除く）の値しか渡らない。そのため `ok`, `ng` には `-1` や `n` のような範囲外の番兵を置ける。
   - unsigned 型では `-1` が最大値になり、`ok` と `ng` の大小が逆転して探索の向きが変わる。たとえば `binary_search<size_t>(-1, v.size(), f)` は下向きの探索になり、`f` に $2^{63}$ 付近の値が渡る。番兵に `-1` を使うときは `I` を符号付きにする。
-- 中点は `std::midpoint`（`ok` 側に丸める）で求める。`ok + ng` があふれるような大きな値や、型の最小値・最大値を渡してもオーバーフローしない。unsigned 型でも両方向に使える。
+- 幅 $|\mathrm{ok} - \mathrm{ng}|$ と移動量は符号なし整数で計算する。`ok + ng` があふれるような大きな値や、型の最小値・最大値を渡してもオーバーフローしない。unsigned 型でも両方向に使える。
+- `f` の結果で変わるのは `ok` だけなので、更新は分岐なし（cmov）になる。配列参照のような安い述語をランダムな値で引いても、分岐予測ミスで遅くならない（clang では `__builtin_unpredictable` で cmov を保つ）。
 - `ok` と `ng` は同じ型にする。`long long n` に対して `binary_search(0, n, f)` と書くと型が合わずコンパイルエラーになるので、`binary_search(0LL, n, f)` や `binary_search<long long>(-1, v.size(), f)` のようにそろえる。
 - `std::binary_search` と同名。述語を `F const&` で受け、制約付きのこちらが優先されるようにしてある。ラムダ（一時オブジェクト・左辺値・const 左辺値）、関数、関数ポインタ、`std::function` のどれを渡してもこちらが呼ばれ、イテレータを渡す `binary_search(v.begin(), v.end(), x)` は従来どおり `std::binary_search` になる。
   - `f` は const のまま呼ぶので、`mutable` ラムダは渡せない（`[&]` でキャプチャした外側の変数を書き換えるのはよい）。
@@ -42,7 +43,7 @@ I binary_search(I ok, I ng, F const& f)
 
 **計算量**
 
-- `f` の呼び出しは $\lceil \log_2 |\mathrm{ok} - \mathrm{ng}| \rceil$ 回以下
+- `f` の呼び出しはちょうど $\lceil \log_2 |\mathrm{ok} - \mathrm{ng}| \rceil$ 回（`ok == ng` なら 0 回）
 
 **使用例**
 
