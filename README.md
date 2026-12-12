@@ -123,8 +123,11 @@ cpp_library/
 
 ### utils
 
-他のライブラリから共通で使う小さな部品。
+小さな汎用部品。他のライブラリから共通で使うこともある短い関数。
 
+- [arithmetic_sum.hpp](src/utils/arithmetic_sum.hpp) \
+  連続する整数の和 `tri(x)` $= x(x+1)/2$、`nc2(x)` $= x(x-1)/2$、`range_sum(l, r)` $= (l+r-1)(r-l)/2$。偶数の因数を先に 2 で割るので結果が収まれば基本溢れず、`int` を渡しても `long long` で計算する。`tri<mint>(x)` のように戻り値の型も指定できる。 \
+  [document](document/arithmetic_sum.md)
 - [noop.hpp](src/utils/noop.hpp) \
   任意の引数を受け取って何もしない関数オブジェクト `noop`。コールバックを受け取るライブラリのデフォルト引数（NTTP）として使う。 \
   [document](document/noop.md)
