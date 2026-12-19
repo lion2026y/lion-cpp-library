@@ -169,16 +169,21 @@ struct interval_set {
       auto pit = prev(it);
       if(l < pit->r || (pit->r == l && pit->v == v)) it = pit;
     }
+    // 値が同じ区間はつなげて [l, r) を広げ, [l, r) からはみ出す区間は切り詰める.
+    // [l, r) に収まる区間は, 最初の 1 つだけノードを残して最後に書き換え, 残りは消す.
+    Itr keep = end();
     while(not_end(it) && it->l <= r) {
-      if(it->v == v) {
-        l = min(l, it->l), r = max(r, it->r);
-        erase_sub(it++);
-      } else {
-        if(it->l == r) break;
+      if(it->v == v) l = min(l, it->l), r = max(r, it->r);
+      else if(it->l == r) break;
+      else if(it->l < l || r < it->r) {
         it = cut(it, l, r);
+        continue;
       }
+      if(keep == end()) keep = it++;
+      else it = erase_sub(it);
     }
-    emplace_sub(it, move(l), move(r), move(v));
+    if(keep == end()) emplace_sub(it, move(l), move(r), move(v));
+    else if(!(keep->l == l && keep->r == r && keep->v == v)) reset_sub(keep, move(l), move(r), move(v)); // 範囲も値も同じなら何もしない.
   }
   // [l, r) を Value(args...) で更新する. explicit なコンストラクタや複数の引数からも構築できる.
   template<class... Args>
@@ -195,35 +200,46 @@ struct interval_set {
   }
 
 private:
-  // 区間 [l, r) を値 v で挿入する (it は挿入位置のヒント)
+  // 区間 [l, r) を値 v で挿入し, そのイテレータを返す (it は挿入位置のヒント)
   // 引数は値で受け取る (呼び出し側で型を間違えたときのエラーを分かりやすくするため)
-  constexpr void emplace_sub(Itr it, T l, T r, Value v) {
+  constexpr Itr emplace_sub(Itr it, T l, T r, Value v) {
     assert(l < r);
     add(l, r, v);
-    st.emplace_hint(it, move(l), move(r), move(v));
+    return st.emplace_hint(it, move(l), move(r), move(v));
   }
-  constexpr void erase_sub(Itr it) {
+  // it の区間を削除し, 次の区間のイテレータを返す.
+  constexpr Itr erase_sub(Itr it) {
     del(it->l, it->r, it->v);
-    st.erase(it);
+    return st.erase(it);
   }
-  // it の区間から [l, r) と重なる部分を取り除く. 残った部分にはノードを再利用する.
+  // it の区間を [l, r) に書き換える (v を渡したときは値も v に書き換える). ノードを抜き差しせず, その場で書き換える.
+  // 前後の区間との順序が変わらないときだけ呼ぶこと (set の要素は非 const なので const_cast で書き換えてよい).
+  constexpr void reset_sub(Itr it, T l, T r, optional<Value> v = nullopt) {
+    assert(l < r);
+    node& nd = const_cast<node&>(*it);
+    del(nd.l, nd.r, nd.v);
+    nd.l = move(l), nd.r = move(r);
+    if(v) nd.v = move(*v);
+    add(nd.l, nd.r, nd.v);
+  }
+  // it の区間から [l, r) と重なる部分を取り除く. 残った部分はその場で書き換える.
+  // it の区間は [l, r) と交わっていること (l < it->r かつ it->l < r). 交わっていないと, 区間を l や r まで広げてしまう.
   // 返り値: 右側が残ればそのイテレータ, 残らなければ次の区間のイテレータ.
   constexpr Itr cut(Itr it, T const& l, T const& r) {
-    del(it->l, it->r, it->v);
-    auto nh = st.extract(it++);
-    node& nd = nh.value();
-    if(r < nd.r) {
-      if(nd.l < l) emplace_sub(it, nd.l, l, nd.v); // 両側が残るときだけ左側を新しく確保する.
-      nd.l = r;
-      add(nd.l, nd.r, nd.v);
-      return st.insert(it, move(nh));
+    if(it->l < l) {
+      if(r < it->r) { // 両側が残るときだけ右側を新しく確保する.
+        T nr = it->r;
+        reset_sub(it, it->l, l);
+        return emplace_sub(next(it), r, move(nr), it->v);
+      }
+      reset_sub(it, it->l, l);
+      return next(it);
     }
-    if(nd.l < l) {
-      nd.r = l;
-      add(nd.l, nd.r, nd.v);
-      st.insert(it, move(nh));
+    if(r < it->r) {
+      reset_sub(it, r, it->r);
+      return it;
     }
-    return it;
+    return erase_sub(it);
   }
 
   friend ostream& operator<<(ostream& s, interval_set const& ins) {
