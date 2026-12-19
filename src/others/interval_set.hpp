@@ -34,15 +34,10 @@ struct interval_set {
 
   constexpr interval_set() {}
   constexpr interval_set(vector<Value> const& v) {
-    vector<node> vec;
-    int r = 1;
-    for(int l = 0; l < (int)v.size();) {
-      while(r < (int)v.size() && v[r] == v[l]) r++;
-      auto& nd = vec.emplace_back(l, r, v[l]);
-      add(nd.l, nd.r, nd.v);
-      l = r;
+    for(int l = 0, r = 1, n = v.size(); l < n; l = r++) {
+      while(r < n && v[r] == v[l]) r++;
+      emplace_sub(end(), l, r, v[l]);
     }
-    st = set<node, comp>(vec.begin(), vec.end());
   }
   // Tが共通なinterval_set二つとそのValueの二項演算(とv=eの時に追加しないか)をとるコンストラクタ.
   template<class V1, auto add1, auto del1, auto f_e1, class V2, auto add2, auto del2, auto f_e2>
@@ -53,7 +48,6 @@ struct interval_set {
     auto it1 = r1.begin();
     auto it2 = r2.begin();
     if(!r1.not_end(it1) && !r2.not_end(it2)) return;
-    vector<node> vec;
     T l;
     // 次の区間の左端に進める. 少なくとも一方が終端でないときに呼ぶ.
     auto cal_l = [&] { l = (!r2.not_end(it2) || (r1.not_end(it1) && it1->l < it2->l)) ? it1->l : it2->l; };
@@ -71,16 +65,15 @@ struct interval_set {
       if(!b2 && r2.not_end(it2)) r = min(r, it2->l);
       Value v = invoke(op, b1 ? it1->v : r1.e, b2 ? it2->v : r2.e);
       if(v != e || !unpush_e) {
-        if(!vec.empty() && vec.back().v == v && vec.back().r == l) vec.back().r = r;
-        else vec.emplace_back(l, r, move(v));
+        if(size() && st.rbegin()->v == v && st.rbegin()->r == l) const_cast<T&>(st.rbegin()->r) = r;
+        else st.emplace_hint(end(), l, r, move(v));
       }
       if(b1 && it1->r == r) ++it1;
       if(b2 && it2->r == r) ++it2;
       l = r;
     }
     // 隣接する同じ値の区間をつなげ終えてから, ノードごとに add を呼ぶ.
-    for(auto& nd: vec) add(nd.l, nd.r, nd.v);
-    st = set<node, comp>(vec.begin(), vec.end());
+    for(auto& nd: st) add(nd.l, nd.r, nd.v);
   }
   // コピー: コピーした区間ごとに add を呼ぶ.
   constexpr interval_set(interval_set const& o): st(o.st) {
@@ -157,7 +150,7 @@ struct interval_set {
   constexpr void update(T l, T r, Value v = e) {
     if(l >= r) return;
     auto it = st.lower_bound(l);
-    if(not_end(it) && it->r == l && !(it->v == v)) ++it; // l で接しているだけの区間は, 値が同じときだけ処理する.
+    if(not_end(it) && it->r == l && it->v != v) ++it; // l で接しているだけの区間は, 値が同じときだけ処理する.
     // 値が同じ区間はつなげて [l, r) を広げ, [l, r) からはみ出す区間は切り詰める.
     // [l, r) に収まる区間は, 最初の 1 つだけノードを残して最後に書き換え, 残りは消す.
     Itr keep = end();
