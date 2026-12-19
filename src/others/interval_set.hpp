@@ -129,18 +129,15 @@ struct interval_set {
   // 存在しなければ e を返す.
   constexpr Value const& get_val(T const& p) const {
     auto it = get(p);
-    if(not_end(it)) return it->v;
-    else return e;
+    return not_end(it) ? it->v : e;
   }
   constexpr Value const& operator[](T const& p) const { return get_val(p); }
 
   // p 以上で, どの区間にも含まれない最小の点 (mex) を返す.
   // 値の異なる区間が隣接しているときはそれらをたどるので, たどった区間数を k として O(log n + k).
   constexpr T get_mex(T const& p = 0) const {
-    auto it = get(p);
-    if(!not_end(it)) return p;
-    T x = it->r;
-    while(not_end(++it) && it->l == x) x = it->r;
+    T x = p;
+    for(auto it = lower_bound(p); not_end(it) && it->l <= x; ++it) x = it->r;
     return x;
   }
 
