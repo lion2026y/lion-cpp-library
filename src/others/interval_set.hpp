@@ -19,12 +19,13 @@ struct interval_set {
   static_assert(is_invocable_r_v<Value, decltype(f_e)>, "f_e must work as Value()");
 
   struct node;
-  // 区間どうしは交わらないので左端だけで順序付ける. is_transparent により T のまま探索できる.
+  // 区間どうしは交わらないので右端だけで順序付ける. is_transparent により T のまま探索できる.
+  // 右端で並べると, p 以上の点を含む最初の区間 (r > p) が upper_bound(p) だけで求まる.
   struct comp {
     using is_transparent = void;
-    constexpr bool operator()(node const& a, node const& b) const { return a.l < b.l; }
-    constexpr bool operator()(node const& a, T const& p) const { return a.l < p; }
-    constexpr bool operator()(T const& p, node const& a) const { return p < a.l; }
+    constexpr bool operator()(node const& a, node const& b) const { return a.r < b.r; }
+    constexpr bool operator()(node const& a, T const& p) const { return a.r < p; }
+    constexpr bool operator()(T const& p, node const& a) const { return p < a.r; }
   };
   using Itr = set<node, comp>::iterator;
 
@@ -109,20 +110,12 @@ struct interval_set {
   // p を含む区間のイテレータを返す.
   // 存在しなければ st.end() を返す.
   constexpr Itr get(T const& p) const {
-    auto it = st.upper_bound(p);
-    if(it == st.begin()) return st.end();
-    if(p < (--it)->r) return it;
-    else return st.end();
+    auto it = lower_bound(p);
+    return not_end(it) && it->l <= p ? it : end();
   }
 
   // p 以上の点を含む区間のうち, 最も左にある区間のイテレータを返す.
-  constexpr Itr lower_bound(T const& p) const {
-    auto it = st.upper_bound(p);
-    if(it == st.begin()) return it;
-    auto pit = prev(it);
-    if(p < pit->r) return pit;
-    else return it;
-  }
+  constexpr Itr lower_bound(T const& p) const { return st.upper_bound(p); }
 
   // p を含む区間が存在するか / [l, r) 全体を含む区間が存在するか.
   // l == r のときは true を返す.
@@ -164,11 +157,7 @@ struct interval_set {
   constexpr void update(T l, T r, Value v = e) {
     if(l >= r) return;
     auto it = st.lower_bound(l);
-    // 左隣の区間は, [l, r) と重なるか, l で接していて値が同じときだけ処理する.
-    if(it != st.begin()) {
-      auto pit = prev(it);
-      if(l < pit->r || (pit->r == l && pit->v == v)) it = pit;
-    }
+    if(not_end(it) && it->r == l && !(it->v == v)) ++it; // l で接しているだけの区間は, 値が同じときだけ処理する.
     // 値が同じ区間はつなげて [l, r) を広げ, [l, r) からはみ出す区間は切り詰める.
     // [l, r) に収まる区間は, 最初の 1 つだけノードを残して最後に書き換え, 残りは消す.
     Itr keep = end();
@@ -194,9 +183,7 @@ struct interval_set {
   // l, r は値で受け取る (it->l などノード内の値を渡されても, 途中でそのノードが消えて壊れないように).
   constexpr void erase(T l, T r) {
     if(l >= r) return;
-    auto it = st.lower_bound(l);
-    if(it != st.begin() && prev(it)->r > l) --it;
-    while(not_end(it) && it->l < r) it = cut(it, l, r);
+    for(auto it = lower_bound(l); not_end(it) && it->l < r;) it = cut(it, l, r);
   }
 
 private:

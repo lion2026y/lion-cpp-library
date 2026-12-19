@@ -103,7 +103,7 @@ using Itr = set<node, comp>::iterator;
 | 名前 | 型 | 説明 |
 |---|---|---|
 | `e` | `static Value const` | `f_e()` の値 |
-| `st` | `set<node, comp>` | 区間を保持する set。左端だけで順序付けられている |
+| `st` | `set<node, comp>` | 区間を保持する set。右端だけで順序付けられている |
 
 `st` は読み取り専用として扱うこと（直接書き換えると、同じ値の区間の連結や `add` / `del` との整合が崩れる）。
 
