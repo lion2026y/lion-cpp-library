@@ -122,8 +122,8 @@ struct interval_set {
 
   // p と q が同じ区間に含まれるか.
   constexpr bool same(T const& p, T const& q) const {
-    auto getp = get(p), getq = get(q);
-    return getp == getq && not_end(getp);
+    auto it = get(p);
+    return not_end(it) && it->l <= q && q < it->r;
   }
 
   // p を含む区間の値を返す.
