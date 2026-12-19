@@ -127,7 +127,7 @@ interval_set<T, Value, add, del, f_e> obj(r1, r2, op, bool unpush_e = false)
 **制約**
 
 - `obj(v)` : `T` が `int` から構築できること
-- `obj(r1, r2, op, unpush_e)` : `op` が `Value(V1, V2)` として呼び出せること（`V1`, `V2` は `r1`, `r2` の値の型）
+- `obj(r1, r2, op, unpush_e)` : `T` がデフォルト構築できること。`op` が `Value(V1, V2)` として呼び出せること（`V1`, `V2` は `r1`, `r2` の値の型）
 
 **計算量**
 
