@@ -191,34 +191,27 @@ private:
     del(it->l, it->r, it->v);
     return st.erase(it);
   }
-  // it の区間を [l, r) に書き換える (v を渡したときは値も v に書き換える). ノードを抜き差しせず, その場で書き換える.
+  // it の区間を [l, r) に書き換え, it を返す (v を渡したときは値も v に書き換える). ノードを抜き差しせず, その場で書き換える.
   // 前後の区間との順序が変わらないときだけ呼ぶこと (set の要素は非 const なので const_cast で書き換えてよい).
-  constexpr void reset_sub(Itr it, T l, T r, optional<Value> v = nullopt) {
+  constexpr Itr reset_sub(Itr it, T l, T r, optional<Value> v = nullopt) {
     assert(l < r);
     node& nd = const_cast<node&>(*it);
     del(nd.l, nd.r, nd.v);
     nd.l = move(l), nd.r = move(r);
     if(v) nd.v = move(*v);
     add(nd.l, nd.r, nd.v);
+    return it;
   }
   // it の区間から [l, r) と重なる部分を取り除く. 残った部分はその場で書き換える.
   // it の区間は [l, r) と交わっていること (l < it->r かつ it->l < r). 交わっていないと, 区間を l や r まで広げてしまう.
   // 返り値: 右側が残ればそのイテレータ, 残らなければ次の区間のイテレータ.
   constexpr Itr cut(Itr it, T const& l, T const& r) {
     if(it->l < l) {
-      if(r < it->r) { // 両側が残るときだけ右側を新しく確保する.
-        T nr = it->r;
-        reset_sub(it, it->l, l);
-        return emplace_sub(next(it), r, move(nr), it->v);
-      }
+      T nr = it->r;
       reset_sub(it, it->l, l);
-      return next(it);
+      return r < nr ? emplace_sub(next(it), r, move(nr), it->v) : next(it); // 両側が残るときだけ右側を新しく確保する.
     }
-    if(r < it->r) {
-      reset_sub(it, r, it->r);
-      return it;
-    }
-    return erase_sub(it);
+    return r < it->r ? reset_sub(it, r, it->r) : erase_sub(it);
   }
 
   friend ostream& operator<<(ostream& s, interval_set const& ins) {
