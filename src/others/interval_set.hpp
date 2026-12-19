@@ -53,30 +53,23 @@ struct interval_set {
     static_assert(is_invocable_r_v<Value, decltype(op), V1, V2>, "op must work as Value(V1,V2)");
     auto it1 = r1.begin();
     auto it2 = r2.begin();
-    if(!r1.not_end(it1) && !r2.not_end(it2)) return;
-    T l;
-    // 次の区間の左端に進める. 少なくとも一方が終端でないときに呼ぶ.
-    auto cal_l = [&] { l = (!r2.not_end(it2) || (r1.not_end(it1) && it1->l < it2->l)) ? it1->l : it2->l; };
-    cal_l();
+    T l{};
+    bool b1 = false, b2 = false; // l が it1 / it2 の区間に含まれるか.
+    auto nxt = [](auto it, bool b) -> T const& { return b ? it->r : it->l; }; // it の端点のうち, l より右にある最初のもの.
     while(r1.not_end(it1) || r2.not_end(it2)) {
-      bool b1 = r1.not_end(it1) && it1->l <= l, b2 = r2.not_end(it2) && it2->l <= l;
-      if(!b1 && !b2) {
-        cal_l();
-        continue;
-      }
-      // 次の境界: l を含む区間の右端と, まだ始まっていない区間の左端のうち最小のもの.
-      T r = b1 ? it1->r : it2->r;
-      if(b2) r = min(r, it2->r);
-      if(!b1 && r1.not_end(it1)) r = min(r, it1->l);
-      if(!b2 && r2.not_end(it2)) r = min(r, it2->l);
-      Value v = invoke(op, b1 ? it1->v : r1.e, b2 ? it2->v : r2.e);
-      if(v != e || !unpush_e) {
-        if(size() && st.rbegin()->v == v && st.rbegin()->r == l) const_cast<T&>(st.rbegin()->r) = r;
-        else st.emplace_hint(end(), l, r, move(v));
+      T r = r1.not_end(it1) ? nxt(it1, b1) : nxt(it2, b2);
+      if(r2.not_end(it2)) r = min(r, nxt(it2, b2));
+      if(b1 || b2) { // どちらの区間にも含まれない [l, r) は飛ばす.
+        Value v = invoke(op, b1 ? it1->v : r1.e, b2 ? it2->v : r2.e);
+        if(v != e || !unpush_e) {
+          if(size() && st.rbegin()->v == v && st.rbegin()->r == l) const_cast<T&>(st.rbegin()->r) = r;
+          else st.emplace_hint(end(), l, r, move(v));
+        }
       }
       if(b1 && it1->r == r) ++it1;
       if(b2 && it2->r == r) ++it2;
       l = r;
+      b1 = r1.not_end(it1) && it1->l <= l, b2 = r2.not_end(it2) && it2->l <= l;
     }
     // 隣接する同じ値の区間をつなげ終えてから, ノードごとに add を呼ぶ.
     for(auto& nd: st) add(nd.l, nd.r, nd.v);
