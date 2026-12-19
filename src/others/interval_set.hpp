@@ -18,7 +18,13 @@ struct interval_set {
   static_assert(is_invocable_r_v<void, decltype(del), T, T, Value>, "del must work as void(T,T,Value)");
   static_assert(is_invocable_r_v<Value, decltype(f_e)>, "f_e must work as Value()");
 
-  struct node;
+  struct node {
+    T l, r;
+    Value v;
+    friend ostream& operator<<(ostream& s, node const& nd) {
+      return s << "([" << nd.l << ", " << nd.r << "): " << nd.v << ")";
+    }
+  };
   // 区間どうしは交わらないので右端だけで順序付ける. is_transparent により T のまま探索できる.
   // 右端で並べると, p 以上の点を含む最初の区間 (r > p) が upper_bound(p) だけで求まる.
   struct comp {
@@ -226,13 +232,4 @@ private:
     for(auto& nd: ins.st) s << nd;
     return s;
   }
-
-public:
-  struct node {
-    T l, r;
-    Value v;
-    friend ostream& operator<<(ostream& s, node const& nd) {
-      return s << "([" << nd.l << ", " << nd.r << "): " << nd.v << ")";
-    }
-  };
 };
