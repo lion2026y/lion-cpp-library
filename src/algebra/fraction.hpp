@@ -2,6 +2,7 @@
 #include <bits/stdc++.h>
 using namespace std;
 
+namespace lion {
 // 分数.
 // T2は比較時に変換される型.
 template<class T = long long, class T2 = T>
@@ -59,3 +60,4 @@ struct frac {
   friend ostream& operator<<(ostream& o, frac<T, T2> const& f) { return o << format("{}/{}", f.n, f.d); }
   // clang-format on
 };
+} // namespace lion

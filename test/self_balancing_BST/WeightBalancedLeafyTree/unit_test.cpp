@@ -6,6 +6,7 @@
 #include "lion/WeightBalancedLeafyTree.hpp"
 #include <bits/stdc++.h>
 using namespace std;
+using namespace lion;
 using ll = long long;
 
 // ===== 非可換モノイド: アフィン合成 =====

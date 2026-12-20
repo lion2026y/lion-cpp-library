@@ -2,6 +2,7 @@
 #include <bits/stdc++.h>
 using namespace std;
 
+namespace lion {
 template<class T>
 struct memory_pool {
   static inline bool fast = false;
@@ -54,3 +55,4 @@ struct memory_pool {
     st = stack<T*>{};
   }
 };
+} // namespace lion

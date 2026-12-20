@@ -2,6 +2,7 @@
 #include <bits/stdc++.h>
 using namespace std;
 
+namespace lion {
 // 連続する整数の和. 偶数のほうの因数を先に 2 で割ってから掛け, (l+r-1)(r-l) のような積を作らないので,
 // 結果が戻り値の型に収まれば基本的にはオーバーフローしない.
 // 引数は符号付きの共通の型 Z (ふつうは long long. int や size_t を渡しても long long) に変換して計算する.
@@ -23,3 +24,4 @@ constexpr auto tri(I x) { return range_sum<R>(1, x + 1LL); } // int の x + 1 �
 // 0 + 1 + ... + (x-1) = x(x-1)/2 (x 個から 2 個選ぶ組合せの数).
 template<class R = void, integral I>
 constexpr auto nc2(I x) { return range_sum<R>(0, x); }
+} // namespace lion

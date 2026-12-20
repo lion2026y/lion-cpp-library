@@ -3,6 +3,7 @@
 #include <bits/stdc++.h>
 using namespace std;
 
+namespace lion {
 // 比較関数によって決められる大きいものk個とそれ以外を持つ構造体.
 template<class T, auto add = noop, auto del = noop, auto comp = less<T>()>
   requires is_invocable_v<decltype(add), T const&> && is_invocable_v<decltype(del), T const&> &&
@@ -45,3 +46,4 @@ struct divset {
     return false;
   }
 };
+} // namespace lion

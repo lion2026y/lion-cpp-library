@@ -97,7 +97,7 @@ using DescMap = weight_balanced_leafy_tree<Mode::plain, int, long long,
 ### Mode
 
 ```cpp
-enum class Mode { plain, lazy, beats }; // bbst::Mode。グローバルに using 済み
+enum class Mode { plain, lazy, beats }; // bbst::Mode。namespace lion に using 済み
 ```
 
 テンプレートパラメータ `mode` に渡す、集約の遅延レベル。`plain` は遅延評価なし。`lazy`（区間作用）と `beats` は未実装。

@@ -2,6 +2,7 @@
 #include <bits/stdc++.h>
 using namespace std;
 
+namespace lion {
 // f が ok 側で true, ng 側で false となる単調な述語のとき, f(x) = true となる x のうち最も ng に近いものを返す.
 // ok < ng でも ok > ng でもよく, |ok - ng| <= 1 なら ok を返す. f(ok), f(ng) は呼ばない.
 // F&& で受けると const 左辺値を渡したときに同名の std::binary_search が選ばれるため, F const& で受け,
@@ -29,3 +30,4 @@ constexpr I binary_search(I ok, I ng, F const& f) {
   }
   return ok;
 }
+} // namespace lion

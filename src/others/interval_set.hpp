@@ -3,6 +3,7 @@
 #include <bits/stdc++.h>
 using namespace std;
 
+namespace lion {
 // 区間 (と値) を Set で管理する構造体.
 // valueが同じな区間は自動的につながる.
 // add: 区間が追加されたときの影響を反映する, del: 区間が削除されたときの影響を反映する.
@@ -216,3 +217,4 @@ private:
     return s;
   }
 };
+} // namespace lion

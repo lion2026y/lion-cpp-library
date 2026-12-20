@@ -2,6 +2,7 @@
 #include <bits/stdc++.h>
 using namespace std;
 
+namespace lion {
 // 2次元rangeを転置して返す (H×W → W×H)
 template<ranges::random_access_range R,
          ranges::random_access_range Inner = ranges::range_value_t<R>,
@@ -31,3 +32,4 @@ R rotate90(R const& v) {
       res[j][h - 1 - i] = v[i][j];
   return res;
 }
+} // namespace lion

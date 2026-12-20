@@ -2,6 +2,7 @@
 #include <bits/stdc++.h>
 using namespace std;
 
+namespace lion {
 // static_pool の誤用検知版(速度は不問. LION_DEBUG 時に static_pool.hpp から差し替えられる).
 // fast 版と同じ API を持つが, 内部構造を捨てて「壊れた使い方」を assert で即座に落とすことに全振りする.
 // 検知できる/できない誤用, 検知の仕組み, メモリ量は document/static_pool_checked.md を参照.
@@ -19,13 +20,16 @@ struct static_pool_id {
   friend constexpr bool operator==(static_pool_id, static_pool_id) = default;
   friend constexpr auto operator<=>(static_pool_id, static_pool_id) = default;
 };
+} // namespace lion
+// std のテンプレートの特殊化は namespace lion の中には書けない.
 template<>
-struct std::hash<static_pool_id> {
-  size_t operator()(static_pool_id h) const noexcept {
+struct std::hash<lion::static_pool_id> {
+  size_t operator()(lion::static_pool_id h) const noexcept {
     return std::hash<uint64_t>{}(uint64_t(h.idx) << 32 | h.gen);
   }
 };
 
+namespace lion {
 template<class T, size_t N = (1 << 20) - 1>
 struct static_pool {
   static inline bool fast = false;
@@ -131,3 +135,4 @@ struct static_pool {
   constexpr T const& operator[](id_type h) const { return *ptr(h); }
   constexpr size_t size() const { return cnt; }
 };
+} // namespace lion

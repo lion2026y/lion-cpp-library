@@ -2,6 +2,7 @@
 #include <bits/stdc++.h>
 using namespace std;
 
+namespace lion {
 // static_pool の高速版(誤用検知なし). 直接 include せず "src/pool/static_pool.hpp" 経由で使う
 // (使い方は document/static_pool.md, 仕様と内部構造は document/static_pool_fast.md).
 
@@ -79,3 +80,4 @@ struct static_pool {
   constexpr T const& operator[](id_type i) const { return *ptr(i); }
   constexpr size_t size() const { return cnt; }
 };
+} // namespace lion

@@ -5,6 +5,7 @@ using namespace std;
 
 #define rep(i, n) for(int i = 0; i < int(n); ++i)
 
+namespace lion {
 // lazy Red-Black Tree
 // need memory_pool,rep
 // merge,meldに注意.
@@ -537,3 +538,4 @@ struct lazy_RBT {
     }
   };
 };
+} // namespace lion

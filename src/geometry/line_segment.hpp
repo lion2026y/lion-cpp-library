@@ -3,6 +3,7 @@
 #include <bits/stdc++.h>
 using namespace std;
 
+namespace lion {
 // 線分.
 template<floating_point T = long double>
 struct line_segment {
@@ -24,3 +25,4 @@ struct line_segment {
     return abs(cross_product(s - p, t - p)) / length();
   }
 };
+} // namespace lion

@@ -2,6 +2,7 @@
 #include <bits/stdc++.h>
 using namespace std;
 
+namespace lion {
 // 座標,ベクトル.
 template<class T = long long>
 struct point {
@@ -119,3 +120,4 @@ struct comp_arg_t {
   }
 };
 inline constexpr comp_arg_t<> comp_arg{};
+} // namespace lion

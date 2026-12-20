@@ -2,6 +2,7 @@
 #include <bits/stdc++.h>
 using namespace std;
 
+namespace lion {
 // コンテナのネスト深さ（＝次元数）. スカラーは 0, vector<vector<int>> は 2 など.
 template<class T, class = void>
 struct nest_depth : integral_constant<int, 0> {};
@@ -35,3 +36,4 @@ constexpr V& cumulative_sum(V& v, F const& op = F{}) {
     return v;
   }
 }
+} // namespace lion

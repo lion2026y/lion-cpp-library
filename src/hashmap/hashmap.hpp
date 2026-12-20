@@ -4,6 +4,7 @@
 #include <immintrin.h>
 using namespace std;
 
+namespace lion {
 namespace HashMap {
 // clang-format off
 template<class T> constexpr T default_e() { return T{}; }
@@ -282,3 +283,4 @@ using HashMap::shift_hash;
 template<class Key, class Value = Key, auto f_e = HashMap::default_e<Value>,
          auto make_hash = hash<Key>{}, auto make_meta = default_meta<Key>, auto eq = equal_to<Key>{}>
 using hashmap = HashMap::swiss_table<Key, Value, f_e, make_hash, make_meta, eq>;
+} // namespace lion

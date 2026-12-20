@@ -3,7 +3,7 @@
 using namespace std;
 
 // 平衡二分探索木で共有するユーティリティ.
-namespace bbst {
+namespace lion::bbst {
 // モノイド単位元(既定): T{}.
 template<class T>
 constexpr T default_e() { return T{}; }
@@ -19,4 +19,4 @@ struct ID {
   int id;
   explicit constexpr ID(int i): id(i) {}
 };
-} // namespace bbst
+} // namespace lion::bbst
