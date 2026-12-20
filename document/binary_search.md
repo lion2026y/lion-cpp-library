@@ -15,7 +15,7 @@
 - 幅 $|\mathrm{ok} - \mathrm{ng}|$ と移動量は符号なし整数で計算する。`ok + ng` があふれるような大きな値や、型の最小値・最大値を渡してもオーバーフローしない。unsigned 型でも両方向に使える。
 - `f` の結果で変わるのは `ok` だけなので、更新は分岐なし（cmov）になる。配列参照のような安い述語をランダムな値で引いても、分岐予測ミスで遅くならない（clang では `__builtin_unpredictable` で cmov を保つ）。
 - `ok` と `ng` は同じ型にする。`long long n` に対して `binary_search(0, n, f)` と書くと型が合わずコンパイルエラーになるので、`binary_search(0LL, n, f)` や `binary_search<long long>(-1, v.size(), f)` のようにそろえる。
-- `std::binary_search` と同名。述語を `F const&` で受け、制約付きのこちらが優先されるようにしてある。ラムダ（一時オブジェクト・左辺値・const 左辺値）、関数、関数ポインタ、`std::function` のどれを渡してもこちらが呼ばれ、イテレータを渡す `binary_search(v.begin(), v.end(), x)` は従来どおり `std::binary_search` になる。
+- `std::binary_search` と同名なので、`using namespace std;` と `using namespace lion;` を両方書くと、修飾なしの呼び出しでは両方が候補になる。述語を `F const&` で受け、制約付きのこちらが優先されるようにしてある。ラムダ（一時オブジェクト・左辺値・const 左辺値）、関数、関数ポインタ、`std::function` のどれを渡してもこちらが呼ばれ、イテレータを渡す `binary_search(v.begin(), v.end(), x)` は従来どおり `std::binary_search` になる。
   - `f` は const のまま呼ぶので、`mutable` ラムダは渡せない（`[&]` でキャプチャした外側の変数を書き換えるのはよい）。
   - この優先は、テンプレートパラメータが `std::binary_search` と同じ `<I, F>` の順のときだけ働く。`<F, I>` にすると呼び出しが曖昧になる（仮引数の型をテンプレートパラメータの番号で書くと、`std::binary_search` の `(#1, #1, #2 const&)` に対しこちらは `(#2, #2, #1 const&)` となり、位置ごとの型が一致しないので制約の強さで比較されない）。
 - `I = bool` と、GNU 拡張なしの `-std=c++23` での `__int128` はコンパイルエラーになる（`-std=gnu++23` なら `__int128` も使える）。

@@ -12,6 +12,7 @@
 #include <sys/wait.h>
 #include <unistd.h>
 using namespace std;
+using namespace lion;
 
 #ifndef LION_DEBUG
   #error "this test targets the checked pool: build with -DLION_DEBUG"

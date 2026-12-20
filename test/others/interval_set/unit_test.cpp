@@ -7,6 +7,7 @@
 #include "lion/interval_set.hpp"
 #include <bits/stdc++.h>
 using namespace std;
+using namespace lion;
 
 int Fc = 0;
 auto fail = [](char const* m) { cerr << "FAIL: " << m << "\n"; ++Fc; };

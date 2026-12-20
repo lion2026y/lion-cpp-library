@@ -4,6 +4,7 @@
 #include <bits/stdc++.h>
 using namespace std;
 
+namespace lion {
 // Weight Balanced Leafy Tree(使い方は document/WeightBalancedLeafyTree.md).
 // 葉に要素・内部ノードは集約のみを持つ leafy 木を、重み(葉数)で平衡する.
 //
@@ -983,3 +984,4 @@ public:
     requires(ordered && is_invocable_r_v<bool, F, Value>)
   constexpr int min_left(F const& f, ID r) const { return min_left_at(r.id, f); }
 };
+} // namespace lion

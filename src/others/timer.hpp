@@ -2,6 +2,7 @@
 #include <bits/stdc++.h>
 using namespace std;
 
+namespace lion {
 // 呼ぶ回数が多いとかなり重くなるので注意(2sで7e7回程度)
 struct Timer {
   chrono::steady_clock::time_point p = chrono::steady_clock::now();
@@ -11,3 +12,4 @@ struct Timer {
   }
   inline void reset() { p = chrono::steady_clock::now(); }
 } cl;
+} // namespace lion

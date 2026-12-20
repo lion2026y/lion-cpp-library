@@ -10,6 +10,7 @@
 #include "lion/static_pool.hpp"
 #include <bits/stdc++.h>
 using namespace std;
+using namespace lion;
 
 // 利用側が static_pool に期待してよい操作の全体. 実装を差し替えても再コンパイルだけで
 // 済むことを保証するため, 片方にしかない機能に依存しないようここに書いたものが上限になる.

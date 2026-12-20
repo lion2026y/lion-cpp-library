@@ -2,6 +2,7 @@
 #include <bits/stdc++.h>
 using namespace std;
 
+namespace lion {
 // エラトステネスの篩.
 // 最小素因数テーブルを持ち, 素数判定/素因数分解/約数列挙ができる.
 // 構築 O(n log log n), メモリ 4n バイト.
@@ -111,3 +112,4 @@ struct sieve {
     return r;
   }
 };
+} // namespace lion

@@ -5,6 +5,7 @@ using namespace std;
 
 #define rep(i, n) for(int i = 0; i < int(n); ++i)
 
+namespace lion {
 // Red-Black Tree
 // need memory_pool,rep
 // merge,meldに注意.
@@ -353,6 +354,7 @@ struct RBT {
   }
   template<class T1>
   constexpr void swap(T1& a, T1& b) const { std::swap(a, b); }
+  friend RBT& swap(RBT& a, RBT& b) { return a.swap(b); }
   // メモリの解放.
   constexpr void clear() {
     clear_sub(root);
@@ -556,5 +558,4 @@ struct RBT {
     pool.free(n);
   }
 };
-template<class Key, class Value, auto Q, auto f_e, auto comp>
-RBT<Key, Value, Q, f_e, comp>& swap(RBT<Key, Value, Q, f_e, comp>& a, RBT<Key, Value, Q, f_e, comp>& b) { return a.swap(b); }
+} // namespace lion

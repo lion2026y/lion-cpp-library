@@ -28,6 +28,20 @@ cpp_library/
 // ...
 ```
 
+## 名前空間
+
+定義はすべて `namespace lion` に入っている（マクロと、`std::hash` の特殊化を除く）。`using namespace lion;` を書くか、`lion::point<long long>` のように修飾して使う。
+
+```cpp
+#include "lion/point.hpp"
+using namespace std;
+using namespace lion;
+
+point<long long> p(1, 2);
+```
+
+各ドキュメントの説明とコード例は、`using namespace std;` と `using namespace lion;` を書いた前提で `lion::` を省略している。
+
 ## ライブラリ一覧
 
 ### algebra
@@ -108,7 +122,7 @@ cpp_library/
   互いに交わらない半開区間 $[l, r)$ と値の組を `std::set` で管理する構造体。区間代入・区間削除・点を含む区間の検索・mex をサポートし、接する同じ値の区間は自動で連結される。区間の出入り時のコールバック `add`/`del` で集計値を差分管理でき、各操作は償却 $O(\log n)$。`noop` に依存する。 \
   [document](document/interval_set.md)
 - [timer.hpp](src/others/timer.hpp) \
-  経過時間をミリ秒単位で計測するタイマー。`steady_clock` ベースで単調増加保証。グローバルインスタンス `cl` が定義済み。 \
+  経過時間をミリ秒単位で計測するタイマー。`steady_clock` ベースで単調増加保証。インスタンス `cl` が `namespace lion` に定義済み。 \
   [document](document/timer.md)
 
 ### self_balancing_BST
