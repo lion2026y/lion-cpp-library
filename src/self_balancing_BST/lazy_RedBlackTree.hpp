@@ -1,5 +1,6 @@
 #pragma once
 #include "src/pool/memory_pool.hpp"
+#include "src/utils/value_init.hpp"
 #include <bits/stdc++.h>
 using namespace std;
 
@@ -10,10 +11,6 @@ namespace lion {
 // need memory_pool,rep
 // merge,meldに注意.
 // binary_leftはacl::segtree.min_leftとは仕様が違うことに注意.
-template<class T>
-constexpr T default_Q(T const& a, T const& b) { return a + b; }
-template<class T>
-constexpr T default_e() { return T{}; }
 template<class T1, class T2, class T3>
 constexpr T2 default_effect(pair<T1, T2> const& p, T3 const& x, int c) {
   return p.first * x + p.second * c;
@@ -24,7 +21,7 @@ constexpr pair<T, T> default_composite(pair<T, T> const& a, pair<T, T> const& b)
 }
 template<class T1, class T2>
 constexpr pair<T1, T2> default_pair() { return pair(1, 0); }
-template<class Key, class Value = Key, auto Q = default_Q<Value>, auto f_V_e = default_e<Value>,
+template<class Key, class Value = Key, auto Q = plus<Value>{}, auto f_V_e = value_init<Value>,
          class Lazy = pair<Value, Value>, auto effect = default_effect<Value, Value, Value>,
          auto composite = default_composite<Value>, auto f_L_e = default_pair<Value, Value>,
          auto comp = less<Key>{}>

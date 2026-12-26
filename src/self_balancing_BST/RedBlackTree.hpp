@@ -1,5 +1,6 @@
 #pragma once
 #include "src/pool/memory_pool.hpp"
+#include "src/utils/value_init.hpp"
 #include <bits/stdc++.h>
 using namespace std;
 
@@ -10,11 +11,7 @@ namespace lion {
 // need memory_pool,rep
 // merge,meldに注意.
 // binary_leftはacl::segtree.min_leftとは仕様が違うことに注意.
-template<class T>
-constexpr T default_Q(T const& a, T const& b) { return a + b; }
-template<class T>
-constexpr T default_e() { return T{}; }
-template<class Key, class Value = Key, auto Q = default_Q<Value>, auto f_e = default_e<Value>,
+template<class Key, class Value = Key, auto Q = plus<Value>{}, auto f_e = value_init<Value>,
          auto comp = less<Key>{}>
 struct RBT {
   static_assert(is_invocable_r_v<Value, decltype(Q), Value, Value>, "Q must work as Value(Value,Value)");

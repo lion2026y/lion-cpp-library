@@ -17,3 +17,4 @@
 #include "lion/sieve.hpp"
 #include "lion/static_pool.hpp"
 #include "lion/timer.hpp"
+#include "lion/value_init.hpp"

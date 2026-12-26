@@ -72,9 +72,9 @@ s.update(4, 7, 2);           // cnt == {5, 2, 3}
 | `Value` | `int` | 区間の値の型。`==`・`!=` で比較できること |
 | `add` | `noop` | 区間が集合に入るときに `add(l, r, v)` として呼ばれる。`void(T, T, Value)` として呼び出せること |
 | `del` | `noop` | 区間が集合から出るときに `del(l, r, v)` として呼ばれる。`void(T, T, Value)` として呼び出せること。`add` の逆操作であること |
-| `f_e` | `default_e<Value>` | 値 $e$ を返す関数（デフォルトは `Value{}` を返す）。`Value()` として呼び出せること。$e$ は区間外の点の値で、`update` で値を省略したときの値でもある |
+| `f_e` | `value_init<Value>` | 値 $e$ を返す関数（デフォルトは `Value{}` を返す）。`Value()` として呼び出せること。$e$ は区間外の点の値で、`update` で値を省略したときの値でもある |
 
-`noop` は [noop.hpp](noop.md) で定義される「何もしない関数オブジェクト」。
+`noop` は [noop.hpp](noop.md) で定義される「何もしない関数オブジェクト」、`value_init` は [value_init.hpp](value_init.md) で定義される「`T{}` を返す関数」。
 
 ## 内部型
 

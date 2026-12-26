@@ -66,7 +66,7 @@ using Map = weight_balanced_leafy_tree<Mode::plain, int, long long>;  // key = i
 ```cpp
 template<Mode mode = Mode::plain, class RawKey = void,
          class Value = conditional_t<is_void_v<RawKey>, long long, RawKey>,
-         auto Q = plus<Value>{}, auto Q_e = bbst::default_e<Value>,
+         auto Q = plus<Value>{}, auto Q_e = value_init<Value>,
          auto comp = less<RawKey>{}, size_t N = (1 << 20) - 1>
 struct weight_balanced_leafy_tree;
 ```
@@ -77,7 +77,7 @@ struct weight_balanced_leafy_tree;
 | `RawKey` | `void` | key の型。`void` なら列、それ以外なら順序付き map になる |
 | `Value` | `RawKey`（`RawKey = void` なら `long long`） | 値の型（モノイドの台集合）。`void` は不可 |
 | `Q` | `plus<Value>{}` (= `a + b`) | モノイド演算。`Value(Value, Value)` として呼び出せること |
-| `Q_e` | `bbst::default_e<Value>` (= `Value{}`) | 単位元 $e$ を返す関数。`Value()` として呼び出せること |
+| `Q_e` | `value_init<Value>` (= `Value{}`) | 単位元 $e$ を返す関数。`Value()` として呼び出せること |
 | `comp` | `less<RawKey>{}` | key の比較関数（狭義弱順序）。`bool(Key, Key)` として呼び出せること。列では使わない |
 | `N` | `(1 << 20) - 1` | ノード用 pool の容量（同時に存在できるノード数の上限）。$5N$ が `int` に収まること |
 
@@ -89,7 +89,7 @@ using MinSeq = weight_balanced_leafy_tree<Mode::plain, void, int,
     [](int a, int b) { return min(a, b); }, [] { return INT_MAX; }>;
 // key の降順に並ぶ map
 using DescMap = weight_balanced_leafy_tree<Mode::plain, int, long long,
-    plus<long long>{}, bbst::default_e<long long>, greater<int>{}>;
+    plus<long long>{}, value_init<long long>, greater<int>{}>;
 ```
 
 ## 内部型・静的メンバ
