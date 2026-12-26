@@ -1,4 +1,5 @@
 #pragma once
+#include "src/utils/value_init.hpp"
 #include <bits/stdc++.h>
 #include <execution>
 #include <immintrin.h>
@@ -7,7 +8,6 @@ using namespace std;
 namespace lion {
 namespace HashMap {
 // clang-format off
-template<class T> constexpr T default_e() { return T{}; }
 template<class T> constexpr uint16_t default_meta(size_t const& h) {
   if constexpr(is_integral_v<T> && sizeof(T) == 4) return h >> 17 & 0x7fff;
   else return h >> (sizeof(size_t) * 8 - (16 - 1));
@@ -18,7 +18,7 @@ template<class T> size_t shift_hash(T const& t) { size_t h = hash<T>()(t); retur
 // keyが数値でシーケンシャルアクセス->ランダムアクセスやランダムアクセス->シーケンシャルアクセスとなると非常に遅いので.
 // 必要なら自前のhash関数やshift_hashを使用する.
 // make_metaの返り値(uint16_t)retは1<<15未満.必要なら&0x7fff
-template<class Key, class Value = Key, auto f_e = default_e<Value>,
+template<class Key, class Value = Key, auto f_e = value_init<Value>,
          auto make_hash = hash<Key>{}, auto make_meta = default_meta<Key>, auto eq = equal_to<Key>{}>
 struct swiss_table {
   static_assert(is_invocable_r_v<Value, decltype(f_e)>, "f_e must work as Value()");
@@ -280,7 +280,7 @@ using HashMap::shift_hash;
 // keyが数値でシーケンシャルアクセス->ランダムアクセスやランダムアクセス->シーケンシャルアクセスとなると非常に遅いので.
 // 必要なら自前のhash関数やshift_hashを使用する.
 // make_metaの返り値(uint16_t)retは1<<15未満.必要なら&0x7fff
-template<class Key, class Value = Key, auto f_e = HashMap::default_e<Value>,
+template<class Key, class Value = Key, auto f_e = value_init<Value>,
          auto make_hash = hash<Key>{}, auto make_meta = default_meta<Key>, auto eq = equal_to<Key>{}>
 using hashmap = HashMap::swiss_table<Key, Value, f_e, make_hash, make_meta, eq>;
 } // namespace lion

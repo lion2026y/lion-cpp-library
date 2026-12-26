@@ -1,5 +1,6 @@
 #pragma once
 #include "src/pool/static_pool.hpp"
+#include "src/utils/value_init.hpp"
 #include "utils.hpp"
 #include <bits/stdc++.h>
 using namespace std;
@@ -39,7 +40,7 @@ using bbst::Mode;
 // N(static_pool の容量)の見積もりは document を参照.
 template<Mode mode = Mode::plain, class RawKey = void,
          class Value = conditional_t<is_void_v<RawKey>, long long, RawKey>,
-         auto Q = plus<Value>{}, auto Q_e = bbst::default_e<Value>,
+         auto Q = plus<Value>{}, auto Q_e = value_init<Value>,
          auto comp = less<RawKey>{}, size_t N = (1 << 20) - 1>
 struct weight_balanced_leafy_tree {
   static constexpr bool ordered = !is_void_v<RawKey>; // RawKey=void なら列, 非void なら key 順序 map.

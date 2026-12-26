@@ -119,7 +119,7 @@ point<long long> p(1, 2);
   多重集合を比較関数の意味で大きいもの $k$ 個とそれ以外に分けて保持する構造体。要素の出入り時のコールバック `add`/`del` で上位 $k$ 個の和などを差分管理でき、追加・削除・$k$ の増減を $O(\log n)$ でサポート。`noop` に依存する。 \
   [document](document/divset.md)
 - [interval_set.hpp](src/others/interval_set.hpp) \
-  互いに交わらない半開区間 $[l, r)$ と値の組を `std::set` で管理する構造体。区間代入・区間削除・点を含む区間の検索・mex をサポートし、接する同じ値の区間は自動で連結される。区間の出入り時のコールバック `add`/`del` で集計値を差分管理でき、各操作は償却 $O(\log n)$。`noop` に依存する。 \
+  互いに交わらない半開区間 $[l, r)$ と値の組を `std::set` で管理する構造体。区間代入・区間削除・点を含む区間の検索・mex をサポートし、接する同じ値の区間は自動で連結される。区間の出入り時のコールバック `add`/`del` で集計値を差分管理でき、各操作は償却 $O(\log n)$。`noop` と `value_init` に依存する。 \
   [document](document/interval_set.md)
 - [timer.hpp](src/others/timer.hpp) \
   経過時間をミリ秒単位で計測するタイマー。`steady_clock` ベースで単調増加保証。インスタンス `cl` が `namespace lion` に定義済み。 \
@@ -130,12 +130,12 @@ point<long long> p(1, 2);
 平衡二分探索木。区間演算等をサポートする。
 
 - [lazy_RedBlackTree.hpp](src/self_balancing_BST/lazy_RedBlackTree.hpp) \
-  遅延伝播対応の平衡二分探索木（赤黒木）。区間への作用・区間積クエリ・分割合併を $O(\log N)$ でサポート。`memory_pool` に依存する。
+  遅延伝播対応の平衡二分探索木（赤黒木）。区間への作用・区間積クエリ・分割合併を $O(\log N)$ でサポート。`memory_pool` と `value_init` に依存する。
 - [RedBlackTree.hpp](src/self_balancing_BST/RedBlackTree.hpp) \
   キーと値のペアを管理する平衡二分探索木（赤黒木）。挿入・削除・検索・区間積クエリ・二分探索・木の分割合併を $O(\log N)$ でサポート。 \
   [document](document/RedBlackTree.md)
 - [WeightBalancedLeafyTree.hpp](src/self_balancing_BST/WeightBalancedLeafyTree.hpp) \
-  重み平衡 leafy 木。key 型を `void` にすると列（index 指定の挿入・削除・区間積・分割・連結）、key 型を指定すると key が一意の順序付き map（key 範囲・index 範囲の区間積、木上二分探索、分割、併合）として使える。各操作 $O(\log N)$。`static_pool` に依存する。 \
+  重み平衡 leafy 木。key 型を `void` にすると列（index 指定の挿入・削除・区間積・分割・連結）、key 型を指定すると key が一意の順序付き map（key 範囲・index 範囲の区間積、木上二分探索、分割、併合）として使える。各操作 $O(\log N)$。`static_pool` と `value_init` に依存する。 \
   [document](document/WeightBalancedLeafyTree.md)
 
 ### utils
@@ -148,3 +148,6 @@ point<long long> p(1, 2);
 - [noop.hpp](src/utils/noop.hpp) \
   任意の引数を受け取って何もしない関数オブジェクト `noop`。コールバックを受け取るライブラリのデフォルト引数（NTTP）として使う。 \
   [document](document/noop.md)
+- [value_init.hpp](src/utils/value_init.hpp) \
+  値初期化した `T{}` を返す関数テンプレート `value_init<T>`。単位元や初期値を返す関数を受け取るライブラリのデフォルト引数（NTTP）として使う。 \
+  [document](document/value_init.md)

@@ -1,5 +1,6 @@
 #pragma once
 #include "src/utils/noop.hpp"
+#include "src/utils/value_init.hpp"
 #include <bits/stdc++.h>
 using namespace std;
 
@@ -8,12 +9,9 @@ namespace lion {
 // valueが同じな区間は自動的につながる.
 // add: 区間が追加されたときの影響を反映する, del: 区間が削除されたときの影響を反映する.
 // (重要) add と del は互いに逆関数でなければならない.
-// clang-format off
-template<class T> constexpr T default_e() { return T{}; }
-// clang-format on
 template<class T, class Value = int,
          auto add = noop, auto del = noop,
-         auto f_e = default_e<Value>>
+         auto f_e = value_init<Value>>
 struct interval_set {
   static_assert(is_invocable_r_v<void, decltype(add), T, T, Value>, "add must work as void(T,T,Value)");
   static_assert(is_invocable_r_v<void, decltype(del), T, T, Value>, "del must work as void(T,T,Value)");

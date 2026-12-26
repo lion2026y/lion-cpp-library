@@ -1,19 +1,13 @@
 #pragma once
 #include "src/pool/memory_pool.hpp"
+#include "src/utils/value_init.hpp"
 #include <bits/stdc++.h>
 using namespace std;
 
-#define rep(i, n) for(int i = 0; i < int(n); ++i)
-
 namespace lion {
 // lazy Red-Black Tree
-// need memory_pool,rep
 // merge,meldに注意.
 // binary_leftはacl::segtree.min_leftとは仕様が違うことに注意.
-template<class T>
-constexpr T default_Q(T const& a, T const& b) { return a + b; }
-template<class T>
-constexpr T default_e() { return T{}; }
 template<class T1, class T2, class T3>
 constexpr T2 default_effect(pair<T1, T2> const& p, T3 const& x, int c) {
   return p.first * x + p.second * c;
@@ -24,7 +18,7 @@ constexpr pair<T, T> default_composite(pair<T, T> const& a, pair<T, T> const& b)
 }
 template<class T1, class T2>
 constexpr pair<T1, T2> default_pair() { return pair(1, 0); }
-template<class Key, class Value = Key, auto Q = default_Q<Value>, auto f_V_e = default_e<Value>,
+template<class Key, class Value = Key, auto Q = plus<Value>{}, auto f_V_e = value_init<Value>,
          class Lazy = pair<Value, Value>, auto effect = default_effect<Value, Value, Value>,
          auto composite = default_composite<Value>, auto f_L_e = default_pair<Value, Value>,
          auto comp = less<Key>{}>
@@ -487,7 +481,7 @@ struct lazy_RBT {
       if(rev) swap(ch[0], ch[1]), swap(end[0], end[1]);
       val = effect(lazy, val, sz);
       if(!is_leaf()) [[likely]]
-        rep(i, 2) ch[i]->rev ^= rev, ch[i]->lazy = composite(lazy, ch[i]->lazy);
+        for(int i = 0; i < 2; ++i) ch[i]->rev ^= rev, ch[i]->lazy = composite(lazy, ch[i]->lazy);
       rev = false, lazy = Lazy_e;
       return this;
     }
@@ -500,11 +494,11 @@ struct lazy_RBT {
     }
     constexpr ptr update() {
       assert(!is_leaf());
-      rep(i, 2) ch[i]->eval();
+      for(int i = 0; i < 2; ++i) ch[i]->eval();
       rank = ch[0]->rank + black;
       sz = ch[0]->sz + ch[1]->sz;
       val = Q(ch[0]->val, ch[1]->val);
-      rep(i, 2) end[i] = ch[i]->end[i];
+      for(int i = 0; i < 2; ++i) end[i] = ch[i]->end[i];
       return this;
     }
     constexpr pair<Key const&, Value const&> to_pair() const {

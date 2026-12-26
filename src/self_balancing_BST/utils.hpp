@@ -4,10 +4,6 @@ using namespace std;
 
 // 平衡二分探索木で共有するユーティリティ.
 namespace lion::bbst {
-// モノイド単位元(既定): T{}.
-template<class T>
-constexpr T default_e() { return T{}; }
-
 // 集約の遅延レベル: plain(なし) ⊂ lazy(区間作用) ⊂ beats.
 enum class Mode { plain,
                   lazy,

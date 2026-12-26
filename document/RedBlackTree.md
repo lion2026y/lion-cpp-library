@@ -32,8 +32,8 @@
 |---|---|---|
 | `Key` | — | キーの型 |
 | `Value` | `Key` | 値の型（モノイドの台集合） |
-| `Q` | `default_Q<Value>` (= `a + b`) | モノイド演算 $\cdot$。`Value(Value, Value)` として呼び出せること |
-| `f_e` | `default_e<Value>` (= `Value{}`) | 単位元 $e$ を返す関数。`Value()` として呼び出せること |
+| `Q` | `plus<Value>{}` (= `a + b`) | モノイド演算 $\cdot$。`Value(Value, Value)` として呼び出せること |
+| `f_e` | `value_init<Value>` (= `Value{}`) | 単位元 $e$ を返す関数。`Value()` として呼び出せること |
 | `comp` | `less<Key>{}` | キー比較関数（狭義全順序）。`bool(Key, Key)` として呼び出せること |
 
 ## 内部型
