@@ -4,11 +4,8 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-#define rep(i, n) for(int i = 0; i < int(n); ++i)
-
 namespace lion {
 // lazy Red-Black Tree
-// need memory_pool,rep
 // merge,meldに注意.
 // binary_leftはacl::segtree.min_leftとは仕様が違うことに注意.
 template<class T1, class T2, class T3>
@@ -484,7 +481,7 @@ struct lazy_RBT {
       if(rev) swap(ch[0], ch[1]), swap(end[0], end[1]);
       val = effect(lazy, val, sz);
       if(!is_leaf()) [[likely]]
-        rep(i, 2) ch[i]->rev ^= rev, ch[i]->lazy = composite(lazy, ch[i]->lazy);
+        for(int i = 0; i < 2; ++i) ch[i]->rev ^= rev, ch[i]->lazy = composite(lazy, ch[i]->lazy);
       rev = false, lazy = Lazy_e;
       return this;
     }
@@ -497,11 +494,11 @@ struct lazy_RBT {
     }
     constexpr ptr update() {
       assert(!is_leaf());
-      rep(i, 2) ch[i]->eval();
+      for(int i = 0; i < 2; ++i) ch[i]->eval();
       rank = ch[0]->rank + black;
       sz = ch[0]->sz + ch[1]->sz;
       val = Q(ch[0]->val, ch[1]->val);
-      rep(i, 2) end[i] = ch[i]->end[i];
+      for(int i = 0; i < 2; ++i) end[i] = ch[i]->end[i];
       return this;
     }
     constexpr pair<Key const&, Value const&> to_pair() const {

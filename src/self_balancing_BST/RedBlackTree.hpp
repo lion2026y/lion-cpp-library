@@ -4,11 +4,8 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-#define rep(i, n) for(int i = 0; i < int(n); ++i)
-
 namespace lion {
 // Red-Black Tree
-// need memory_pool,rep
 // merge,meldに注意.
 // binary_leftはacl::segtree.min_leftとは仕様が違うことに注意.
 template<class Key, class Value = Key, auto Q = plus<Value>{}, auto f_e = value_init<Value>,
@@ -551,7 +548,7 @@ struct RBT {
   }
   constexpr void clear_sub(ptr n) {
     if(n == null) { return; }
-    rep(i, 2) { clear_sub(n->ch[i]); }
+    for(int i = 0; i < 2; ++i) { clear_sub(n->ch[i]); }
     pool.free(n);
   }
 };
